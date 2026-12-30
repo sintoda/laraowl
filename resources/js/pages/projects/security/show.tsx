@@ -20,6 +20,13 @@ import {
 import AppLayout from '@/layouts/app-layout';
 import { show as showRecord } from '@/routes/records';
 
+const priorityStyles: Record<string, string> = {
+    critical: 'border-red-500 bg-red-500/10 text-red-500',
+    high: 'border-orange-500 bg-orange-500/10 text-orange-500',
+    medium: 'border-yellow-500 bg-yellow-500/10 text-yellow-500',
+    low: 'border-blue-500 bg-blue-500/10 text-blue-500',
+};
+
 export default function SecurityDetails({
     hash,
     meta,
@@ -62,12 +69,14 @@ export default function SecurityDetails({
                                 <h1 className="text-3xl font-black tracking-tight text-foreground">
                                     {title}
                                 </h1>
-                                <Badge
-                                    variant="destructive"
-                                    className="h-5 px-1.5 text-[9px] font-black tracking-widest uppercase"
-                                >
-                                    Critical
-                                </Badge>
+                                {priorityStyles[meta?.priority] && (
+                                    <Badge
+                                        variant="outline"
+                                        className={`h-5 px-1.5 text-[9px] font-black tracking-widest uppercase ${priorityStyles[meta.priority]}`}
+                                    >
+                                        {meta.priority}
+                                    </Badge>
+                                )}
                             </div>
                             <div className="mt-1 flex items-center gap-3 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                                 <span className="flex items-center gap-1">

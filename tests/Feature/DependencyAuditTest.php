@@ -216,3 +216,17 @@ test('levels are saved on the project and the team', function () {
     $this->get(route('teams.edit', $team->fresh()))
         ->assertInertia(fn ($page) => $page->where('team.dependencyAlertLevel', 'high')->where('dependencyDefaultLevel', 'critical')->etc());
 });
+
+test('the security pages show the severity of a finding', function () {
+    $user = User::factory()->create();
+    $this->project->update(['team_id' => $user->currentTeam->id]);
+    $this->response['advisories']['livewire/livewire'][0]['severity'] = 'medium';
+    ($this->report)(['livewire/livewire' => 'v4.4.2']);
+    $this->artisan('laraowl:audit-dependencies');
+
+    $params = ['current_team' => $user->currentTeam, 'project' => $this->project];
+    $this->actingAs($user)->get(route('security', $params))
+        ->assertInertia(fn ($page) => $page->where('threats.data.0.priority', 'medium')->etc());
+    $this->get(route('security.show', $params + ['hash' => ($this->findings)()->sole()->hash]))
+        ->assertInertia(fn ($page) => $page->where('meta.priority', 'medium')->etc());
+});

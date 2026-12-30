@@ -795,6 +795,7 @@ class RecordService
                     'hash',
                     'title',
                     'message',
+                    'priority',
                     'occurrences_count',
                     'last_seen_at',
                 ])
@@ -1111,6 +1112,7 @@ class RecordService
             'meta' => [
                 'title' => $issue->title,
                 'message' => $issue->message,
+                'priority' => $issue->priority,
                 'occurrences' => $issue->occurrences_count,
                 'last_seen_at' => $issue->last_seen_at,
             ],
