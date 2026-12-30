@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Projects;
 use App\Models\Project;
 use App\Models\Team;
 use App\Services\AlertCenter;
+use App\Services\DependencyAudit;
 use App\Services\IngestKeys;
 use App\Services\IntegrationService;
 use App\Services\MemberMail;
@@ -42,7 +43,8 @@ final class ProjectSettingsController
             $props += [
                 'project' => fn () => $project->loadMissing('thresholds')->only([
                     'id', 'slug', 'name', 'url', 'logo_url', 'thresholds', 'uptime_monitoring_enabled', 'uptime_check_interval', 'retention_days',
-                ]),
+                    'dependency_audit_enabled', 'dependency_alert_level',
+                ]) + ['dependency_default_level' => DependencyAudit::defaultLevel($current_team)],
                 'center' => fn () => AlertCenter::report($project, min(10000, max(1, $request->integer('history', 1)))),
                 'ingest_keys' => fn () => IngestKeys::listing($project),
                 'legacy_key_active' => $project->legacy_token_revoked_at === null,

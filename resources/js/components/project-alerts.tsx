@@ -508,6 +508,12 @@ function RuleEditor({
                     </span>
                 </label>
             )}
+            {eventType === 'vulnerable_dependency' && (
+                <p className={hint}>
+                    The minimum severity is set under General in the project
+                    settings, or for all projects in the team settings.
+                </p>
+            )}
             {eventType === 'deployment_error' && (
                 <p className={hint}>
                     First occurrence of an exception on each release, once per
@@ -806,7 +812,11 @@ function Rules({ page }: { page: Props }) {
                                             ' min'}
                                     {s.environment && ' · ' + s.environment}
                                     {s.min_priority !== 'low' &&
-                                        ' · ' + s.min_priority + ' or higher'}
+                                        ' · ' +
+                                            (s.min_priority === 'none'
+                                                ? 'no notifications'
+                                                : s.min_priority +
+                                                  ' or higher')}
                                     {s.min_users > 0 &&
                                         ' · ' + s.min_users + '+ users'}
                                 </p>

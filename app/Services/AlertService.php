@@ -300,6 +300,9 @@ class AlertService
             $rules = $issue->project->alertRules()->where('is_enabled', true)
                 ->whereIn('id', (clone $pending)->select('rule_id'))->get();
             foreach ($rules as $rule) {
+                if ((AlertCenter::settings($rule)['min_priority'] ?? null) === 'none') {
+                    continue;
+                }
                 $this->dispatchAlert($rule, 'Resolved · '.$issue->title, 'Issue marked resolved.',
                     ['Occurrences' => $issue->episode_count ?: $issue->occurrences_count], $issue->url(), "resolved:{$issue->id}:{$issue->regressions}", transition: true, category: 'resolved', issueId: $issue->id);
             }

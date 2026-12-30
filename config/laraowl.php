@@ -57,10 +57,15 @@ return [
     | project names and other telemetry are not. Point the URL at a mirror or
     | disable the audit to keep names on your own infrastructure.
     |
+    | The alert level is the lowest severity that sends a notification: low,
+    | medium, high, critical or none. Teams and projects can override it. All
+    | findings are listed as issues, whatever the level.
+    |
     */
 
     'dependency_audit' => [
         'enabled' => env('LARAOWL_DEPENDENCY_AUDIT', true),
+        'alert_level' => env('LARAOWL_DEPENDENCY_ALERT_LEVEL', 'critical'),
         'url' => env('LARAOWL_DEPENDENCY_AUDIT_URL', 'https://packagist.org/api/security-advisories/'),
         'timeout' => (int) env('LARAOWL_DEPENDENCY_AUDIT_TIMEOUT', 15),
     ],

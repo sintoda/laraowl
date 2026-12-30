@@ -444,7 +444,7 @@ Add to your server's crontab:
 This handles:
 - **Uptime checks** — every 30 seconds
 - **Data pruning** — daily cleanup based on retention settings
-- **Dependency audit** — hourly check for known vulnerabilities. Sends package names to Packagist; disable with `LARAOWL_DEPENDENCY_AUDIT=false`
+- **Dependency audit** — hourly check for known vulnerabilities. Sends package names to Packagist; disable with `LARAOWL_DEPENDENCY_AUDIT=false` or per project in its settings. `LARAOWL_DEPENDENCY_ALERT_LEVEL` (`low`, `medium`, `high`, `critical` or `none`, default `critical`) sets the lowest severity that sends a notification; teams and projects can override it
 
 ---
 

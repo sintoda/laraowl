@@ -37,7 +37,7 @@ class AlertRuleController extends Controller
             'is_enabled' => $rule ? 'required|boolean' : 'sometimes|boolean',
             'settings' => ['sometimes', 'array:'.implode(',', self::SETTINGS)],
             'settings.environment' => 'nullable|string|max:64|regex:/^[A-Za-z0-9_.-]+$/',
-            'settings.min_priority' => 'sometimes|in:low,medium,high,critical',
+            'settings.min_priority' => 'sometimes|in:low,medium,high,critical,none',
             'settings.min_users' => 'sometimes|integer|min:0|max:1000000',
             'settings.spike_threshold' => 'sometimes|integer|min:1|max:10000000',
             'settings.spike_window' => 'sometimes|integer|min:1|max:1440',
@@ -65,6 +65,10 @@ class AlertRuleController extends Controller
         }
         if (! ($settings['email_enabled'] ?? true) && ! ($settings['inbox_enabled'] ?? true) && ! $ids && ($data['is_enabled'] ?? true)) {
             throw ValidationException::withMessages(['integration_ids' => 'Choose at least one notification channel.']);
+        }
+        if ($type === 'vulnerable_dependency') {
+            // Set on the project or its team, never on the rule.
+            unset($settings['min_priority']);
         }
         if ($request->routeIs('alerts.preview')) {
             $sample = $request->validate(['sample.users' => 'required|integer|min:0', 'sample.count' => 'required|integer|min:0',

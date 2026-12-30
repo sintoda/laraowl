@@ -16,6 +16,7 @@ import {
 
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { DependencyAlertLevel } from '@/components/dependency-alert-level';
 import { IngestKeys } from '@/components/ingest-keys';
 import { ProjectAlerts } from '@/components/project-alerts';
 import type { AlertSection, AlertSettings } from '@/components/project-alerts';
@@ -182,6 +183,8 @@ function Management({ project, ingest_keys, legacy_key_active }: any) {
         uptime_monitoring_enabled: project.uptime_monitoring_enabled ?? true,
         uptime_check_interval: project.uptime_check_interval || 60,
         retention_days: project.retention_days || 7,
+        dependency_audit_enabled: project.dependency_audit_enabled ?? true,
+        dependency_alert_level: project.dependency_alert_level ?? '',
         logo: null as File | null,
         _method: 'PATCH', // For file uploads with PATCH
     });
@@ -803,6 +806,62 @@ function Management({ project, ingest_keys, legacy_key_active }: any) {
                                                     checks.
                                                 </p>
                                             </div>
+                                        )}
+
+                                        <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted px-4 py-3">
+                                            <Label htmlFor="dependency-audit">
+                                                Dependency Check
+                                            </Label>
+                                            <Switch
+                                                id="dependency-audit"
+                                                checked={
+                                                    generalForm.data
+                                                        .dependency_audit_enabled
+                                                }
+                                                onCheckedChange={(checked) =>
+                                                    generalForm.setData(
+                                                        'dependency_audit_enabled',
+                                                        checked,
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                        {generalForm.data
+                                            .dependency_audit_enabled ? (
+                                            <div className="space-y-2">
+                                                <Label htmlFor="dependency-alert-level">
+                                                    Notify About Vulnerable
+                                                    Dependencies
+                                                </Label>
+                                                <DependencyAlertLevel
+                                                    id="dependency-alert-level"
+                                                    inheritedFrom="Team default"
+                                                    inherited={
+                                                        project.dependency_default_level
+                                                    }
+                                                    value={
+                                                        generalForm.data
+                                                            .dependency_alert_level
+                                                    }
+                                                    onChange={(value) =>
+                                                        generalForm.setData(
+                                                            'dependency_alert_level',
+                                                            value,
+                                                        )
+                                                    }
+                                                />
+                                                <p className="text-xs text-muted-foreground">
+                                                    Applies to new findings. All
+                                                    findings stay listed under
+                                                    Issues.
+                                                </p>
+                                            </div>
+                                        ) : (
+                                            <p className="text-xs text-muted-foreground">
+                                                Packages of this project are not
+                                                checked. Saving closes its open
+                                                dependency issues.
+                                            </p>
                                         )}
 
                                         <div className="space-y-2">

@@ -9,6 +9,7 @@ use App\Http\Requests\Teams\DeleteTeamRequest;
 use App\Http\Requests\Teams\SaveTeamRequest;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\DependencyAudit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -63,7 +64,9 @@ class TeamController extends Controller
                 'name' => $team->name,
                 'slug' => $team->slug,
                 'isPersonal' => $team->is_personal,
+                'dependencyAlertLevel' => $team->dependency_alert_level,
             ],
+            'dependencyDefaultLevel' => DependencyAudit::defaultLevel(),
             'members' => $team->members()->get()->map(fn ($member) => [
                 'id' => $member->id,
                 'name' => $member->name,
@@ -97,7 +100,7 @@ class TeamController extends Controller
         $team = DB::transaction(function () use ($request, $team) {
             $team = Team::whereKey($team->id)->lockForUpdate()->firstOrFail();
 
-            $team->update(['name' => $request->validated('name')]);
+            $team->update($request->safe()->only(['name', 'dependency_alert_level']));
 
             return $team;
         });

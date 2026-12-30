@@ -48,6 +48,8 @@ class Project extends Model implements HasMedia
         'retention_days',
         'rollup_retention_days',
         'settings',
+        'dependency_audit_enabled',
+        'dependency_alert_level',
     ];
 
     /**
@@ -77,6 +79,7 @@ class Project extends Model implements HasMedia
         'settings' => 'array',
         'last_uptime_check_at' => 'datetime',
         'uptime_monitoring_enabled' => 'boolean',
+        'dependency_audit_enabled' => 'boolean',
     ];
 
     /**

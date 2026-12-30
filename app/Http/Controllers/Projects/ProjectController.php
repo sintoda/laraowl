@@ -7,7 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\Team;
 use App\Services\CloudflareService;
+use App\Services\DependencyAudit;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ProjectController extends Controller
 {
@@ -19,6 +21,8 @@ class ProjectController extends Controller
             'uptime_monitoring_enabled' => ['sometimes', 'boolean'],
             'uptime_check_interval' => ['nullable', 'integer', 'min:30'],
             'retention_days' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'dependency_audit_enabled' => ['sometimes', 'boolean'],
+            'dependency_alert_level' => ['sometimes', 'nullable', Rule::in(DependencyAudit::LEVELS)],
             'logo' => ['nullable', 'image', 'max:2048'],
         ]);
 
@@ -43,7 +47,18 @@ class ProjectController extends Controller
             $attributes['last_uptime_check_at'] = null;
         }
 
+        if ($request->has('dependency_audit_enabled')) {
+            $attributes['dependency_audit_enabled'] = $request->boolean('dependency_audit_enabled');
+        }
+        if ($request->has('dependency_alert_level')) {
+            $attributes['dependency_alert_level'] = $request->input('dependency_alert_level');
+        }
+
         $project->update($attributes);
+
+        if ($project->wasChanged('dependency_audit_enabled') && ! $project->dependency_audit_enabled) {
+            app(DependencyAudit::class)->stop($project);
+        }
 
         if ($request->hasFile('logo')) {
             $project->clearMediaCollection('logo');

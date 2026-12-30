@@ -3,6 +3,7 @@ import { ChevronDown, Mail, UserPlus, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import CancelInvitationModal from '@/components/cancel-invitation-modal';
 import DeleteTeamModal from '@/components/delete-team-modal';
+import { DependencyAlertLevel } from '@/components/dependency-alert-level';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import InviteMemberModal from '@/components/invite-member-modal';
@@ -36,7 +37,8 @@ import type {
 } from '@/types';
 
 type Props = {
-    team: Team;
+    team: Team & { dependencyAlertLevel: string | null };
+    dependencyDefaultLevel: string;
     members: TeamMember[];
     invitations: TeamInvitation[];
     permissions: TeamPermissions;
@@ -45,6 +47,7 @@ type Props = {
 
 export default function TeamEdit({
     team,
+    dependencyDefaultLevel,
     members,
     invitations,
     permissions,
@@ -122,6 +125,35 @@ export default function TeamEdit({
                                                 required
                                             />
                                             <InputError message={errors.name} />
+                                        </div>
+
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="dependency_alert_level">
+                                                Notify about vulnerable
+                                                dependencies
+                                            </Label>
+                                            <DependencyAlertLevel
+                                                id="dependency_alert_level"
+                                                name="dependency_alert_level"
+                                                inheritedFrom="Server default"
+                                                inherited={
+                                                    dependencyDefaultLevel
+                                                }
+                                                defaultValue={
+                                                    team.dependencyAlertLevel ??
+                                                    ''
+                                                }
+                                            />
+                                            <p className="text-xs text-muted-foreground">
+                                                Applies to all projects of this
+                                                team, unless a project has its
+                                                own setting.
+                                            </p>
+                                            <InputError
+                                                message={
+                                                    errors.dependency_alert_level
+                                                }
+                                            />
                                         </div>
 
                                         <div className="flex items-center gap-4">

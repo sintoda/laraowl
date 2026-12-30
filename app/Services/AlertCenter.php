@@ -23,12 +23,19 @@ final class AlertCenter
             $s['spike_window'] ??= $s['period'] ?? 5;
         }
 
+        if ($rule->event_type === 'vulnerable_dependency' && $rule->project) {
+            $s['min_priority'] = DependencyAudit::level($rule->project);
+        }
+
         return $s;
     }
 
     public static function matches(array $s, ?string $environment, ?string $priority = null, int $users = 0): bool
     {
         if (! empty($s['environment']) && strcasecmp($s['environment'], $environment ?? '') !== 0) {
+            return false;
+        }
+        if (($s['min_priority'] ?? null) === 'none') {
             return false;
         }
         $levels = ['low' => 0, 'medium' => 1, 'high' => 2, 'critical' => 3];

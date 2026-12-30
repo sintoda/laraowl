@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Models\Issue;
+use App\Models\IssueAlert;
 use App\Models\Project;
 use App\Models\ProjectDependencies;
 use App\Models\Record;
+use App\Models\Team;
 use App\Support\Version;
 use Composer\Semver\Semver;
 use Illuminate\Support\Collection;
@@ -31,9 +33,47 @@ final class DependencyAudit
 
     private const MAX_PACKAGES = 2000;
 
+    /** Lowest severity that sends a notification. `none` sends nothing. */
+    public const LEVELS = ['low', 'medium', 'high', 'critical', 'none'];
+
     public function enabled(): bool
     {
         return (bool) config('laraowl.dependency_audit.enabled');
+    }
+
+    public static function defaultLevel(?Team $team = null): string
+    {
+        foreach ([$team?->dependency_alert_level, config('laraowl.dependency_audit.alert_level')] as $level) {
+            if (in_array($level, self::LEVELS, true)) {
+                return $level;
+            }
+        }
+
+        return 'critical';
+    }
+
+    public static function level(Project $project): string
+    {
+        return in_array($project->dependency_alert_level, self::LEVELS, true)
+            ? $project->dependency_alert_level
+            : self::defaultLevel($project->team);
+    }
+
+    /**
+     * Forget the packages of a project that is no longer checked and close its
+     * findings without notifying anyone: nothing was fixed.
+     */
+    public function stop(Project $project): void
+    {
+        DB::transaction(function () use ($project) {
+            ProjectDependencies::query()->where('project_id', $project->id)->delete();
+            $project->issues()->where('hash', 'like', self::HASH_PREFIX.'%')->where('status', 'open')->get()
+                ->each(function (Issue $issue) {
+                    IssueAlert::query()->where('issue_id', $issue->id)->delete();
+                    app(IssueService::class)->updateIssue($issue, ['status' => 'resolved']);
+                    $issue->activities()->create(['type' => 'status_change', 'content' => 'Closed because dependency checks were turned off for this project.']);
+                });
+        }, 3);
     }
 
     /**
@@ -41,6 +81,10 @@ final class DependencyAudit
      */
     public function snapshot(Project $project, Record $record): void
     {
+        if ($project->dependency_audit_enabled === false) {
+            return;
+        }
+
         $packages = $this->packages($record->payload['payload']['dependencies']['packages'] ?? null);
         if ($packages === []) {
             return;
@@ -65,8 +109,9 @@ final class DependencyAudit
      */
     public function scan(): ?int
     {
+        $projects = Project::query()->where('dependency_audit_enabled', true);
         $names = [];
-        foreach (ProjectDependencies::query()->select('id', 'packages')->lazyById(100) as $snapshot) {
+        foreach (ProjectDependencies::query()->whereIn('project_id', (clone $projects)->select('id'))->select('id', 'packages')->lazyById(100) as $snapshot) {
             $names += array_fill_keys(array_keys($snapshot->packages), true);
         }
 
@@ -76,7 +121,7 @@ final class DependencyAudit
         }
 
         $findings = 0;
-        foreach (Project::query()->whereIn('id', ProjectDependencies::query()->select('project_id'))->lazyById(50) as $project) {
+        foreach ($projects->with('team')->whereIn('id', ProjectDependencies::query()->select('project_id'))->lazyById(50) as $project) {
             $findings += DB::transaction(fn (): int => $this->sync($project, $advisories), 3);
         }
 
