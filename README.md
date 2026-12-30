@@ -94,6 +94,7 @@ Run `php artisan migrate` when upgrading. Releases are populated as new events a
 - **Risk scoring engine** with configurable thresholds (Medium / High / Critical)
 - **IP-based threat tracking** with automatic pattern recognition
 - **Security audit dashboard** with threat timeline
+- **Vulnerable dependency alerts** — checks installed Composer packages hourly against the Packagist security advisories, opens an issue per finding and resolves it after the update
 
 ### Cloudflare Integration
 
@@ -443,6 +444,7 @@ Add to your server's crontab:
 This handles:
 - **Uptime checks** — every 30 seconds
 - **Data pruning** — daily cleanup based on retention settings
+- **Dependency audit** — hourly check for known vulnerabilities. Sends package names to Packagist; disable with `LARAOWL_DEPENDENCY_AUDIT=false`
 
 ---
 

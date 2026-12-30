@@ -77,6 +77,11 @@ class CreateProject
                 'event_type' => 'heartbeat_failed',
                 'settings' => ['frequency' => 'immediate'],
             ],
+            [
+                'name' => 'Vulnerable dependency',
+                'event_type' => 'vulnerable_dependency',
+                'settings' => [],
+            ],
         ];
     }
 }

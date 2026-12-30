@@ -48,6 +48,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Dependency Audit
+    |--------------------------------------------------------------------------
+    |
+    | The Composer packages reported by monitored applications are checked
+    | against the Packagist security advisories every hour. Package names,
+    | including those of private packages, are sent to this endpoint. Versions,
+    | project names and other telemetry are not. Point the URL at a mirror or
+    | disable the audit to keep names on your own infrastructure.
+    |
+    */
+
+    'dependency_audit' => [
+        'enabled' => env('LARAOWL_DEPENDENCY_AUDIT', true),
+        'url' => env('LARAOWL_DEPENDENCY_AUDIT_URL', 'https://packagist.org/api/security-advisories/'),
+        'timeout' => (int) env('LARAOWL_DEPENDENCY_AUDIT_TIMEOUT', 15),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Update Binaries
     |--------------------------------------------------------------------------
     |

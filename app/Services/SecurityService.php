@@ -367,6 +367,8 @@ class SecurityService
             ];
         }
 
+        app(DependencyAudit::class)->snapshot($project, $record);
+
         // Report Issues
         if (! empty($securityIssues)) {
             $this->reportSecurityAuditIssues($project, $record, $securityIssues);

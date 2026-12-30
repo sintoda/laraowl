@@ -20,6 +20,7 @@ class AlertRuleController extends Controller
         'error_spike' => 'Error spike', 'performance_anomaly' => 'Performance anomaly',
         'uptime_down' => 'Site outage', 'heartbeat_failed' => 'Missed heartbeat',
         'flow_observation' => 'Flow observation', 'job_failed' => 'Failed job', 'deployment_error' => 'Release exception',
+        'vulnerable_dependency' => 'Vulnerable dependency',
     ];
 
     public const SETTINGS = ['occurrence_threshold', 'time_window', 'throttle_period', 'escalate_after', 'email_enabled', 'inbox_enabled', 'min_priority', 'min_users', 'environment', 'spike_threshold', 'spike_window', 'admin_escalation'];

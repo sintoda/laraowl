@@ -33,6 +33,7 @@ class MemberMail
         'performance_anomaly' => 'Performance anomalies',
         'job_failed' => 'Failed jobs',
         'deployment_error' => 'Release exceptions',
+        'vulnerable_dependency' => 'Vulnerable dependencies',
         'daily' => 'Daily alert digest',
         'flow_observation' => 'Flow observations',
     ];

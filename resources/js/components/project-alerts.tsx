@@ -16,6 +16,7 @@ import {
     Radio,
     Send,
     Settings2,
+    ShieldAlert,
     Trash2,
     TriangleAlert,
     Workflow,
@@ -90,6 +91,7 @@ const icons: Record<string, typeof Bell> = {
     uptime_down: Globe,
     heartbeat_failed: Radio,
     flow_observation: Workflow,
+    vulnerable_dependency: ShieldAlert,
     slack: MessageSquare,
     discord: MessageSquare,
     webhook: Globe,
@@ -283,9 +285,12 @@ function RuleEditor({
     const scoped =
         issue ||
         spike ||
-        ['flow_observation', 'job_failed', 'deployment_error'].includes(
-            eventType,
-        );
+        [
+            'flow_observation',
+            'job_failed',
+            'deployment_error',
+            'vulnerable_dependency',
+        ].includes(eventType);
     const [sample, setSample] = useState({
         environment: 'production',
         count: 10,
@@ -325,6 +330,11 @@ function RuleEditor({
             name: 'Release exceptions',
             event: 'deployment_error',
             settings: { environment: 'production' },
+        },
+        {
+            name: 'Vulnerable dependency',
+            event: 'vulnerable_dependency',
+            settings: {},
         },
         { name: 'Site outage', event: 'uptime_down', settings: {} },
         { name: 'Missed heartbeat', event: 'heartbeat_failed', settings: {} },
@@ -999,6 +1009,7 @@ function Personal({ page }: { page: Props }) {
                                 'new_exception',
                                 'regression',
                                 'deployment_error',
+                                'vulnerable_dependency',
                                 'escalation',
                                 'resolved',
                             ],

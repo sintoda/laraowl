@@ -116,6 +116,19 @@ class AlertService
     }
 
     /**
+     * Notify about an installed package with a known vulnerability.
+     */
+    public function notifyVulnerableDependency(Issue $issue): void
+    {
+        $this->sendIssue($issue, $this->rulesMatchingIssue($issue->project, 'vulnerable_dependency', $issue),
+            '🛡️ Vulnerable Dependency: '.$issue->title, $issue->message, [
+                'Project' => $issue->project->name,
+                'Environment' => $issue->alertEnvironment ?? 'Unknown',
+                'Priority' => strtoupper($issue->priority),
+            ], $issue->url());
+    }
+
+    /**
      * Notify about uptime down.
      */
     public function notifyUptimeDown(Project $project, int $statusCode, ?string $error = null)

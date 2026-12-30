@@ -38,6 +38,10 @@ if (! config('laraowl.managed_mail')) {
 Schedule::call(fn () => app(TelemetryPolicy::class)->prune())->name('prune-ingest-receipts')->hourly()->withoutOverlapping();
 Schedule::command('laraowl:update --check')->daily();
 
+if (config('laraowl.dependency_audit.enabled')) {
+    Schedule::command('laraowl:audit-dependencies')->hourly()->withoutOverlapping(30)->runInBackground();
+}
+
 $connection = config('queue.default');
 $limit = config('laraowl.queue_warning_size');
 if ($limit > 0 && in_array(config("queue.connections.$connection.driver"), ['redis', 'database'], true)) {
